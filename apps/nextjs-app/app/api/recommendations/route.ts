@@ -26,6 +26,7 @@ type ResolvedParams = {
   serverId: number;
   serverName: string;
   limit: number;
+  offset: number;
   type: RecommendationType;
   range: RangePreset;
   start: string | null;
@@ -183,6 +184,12 @@ function parseQueryParams(searchParams: URLSearchParams):
     max: 100,
   });
 
+  // The recommendation pool is capped at 500 per type, so deeper pages are empty.
+  const offset = clampInt(
+    Number.parseInt(searchParams.get("offset") ?? "0", 10) || 0,
+    { min: 0, max: 500 },
+  );
+
   const typeRaw = searchParams.get("type") ?? "all";
   if (!isValidRecommendationType(typeRaw)) {
     return {
@@ -254,6 +261,7 @@ function parseQueryParams(searchParams: URLSearchParams):
     targetUserId,
     params: {
       limit,
+      offset,
       type: typeRaw,
       range: rangeRaw,
       start: timeWindow.start ? toIsoUtcMicro(timeWindow.start) : null,
@@ -274,7 +282,10 @@ async function buildRecommendationsResponse(args: {
 }) {
   const { server, user, params, timeWindow } = args;
 
-  const fetchLimit = Math.min(200, Math.max(params.limit * 4, params.limit));
+  // Each source is ranked on its own, so take everything up to the end of the
+  // requested page from both, then merge and cut the page out of the result.
+  const fetchLimit =
+    params.offset + Math.min(200, Math.max(params.limit * 4, params.limit));
 
   // Fetch from appropriate sources based on type
   let movieResults: RecommendationItem[] = [];
@@ -305,7 +316,10 @@ async function buildRecommendationsResponse(args: {
     (a, b) => b.similarity - a.similarity,
   );
 
-  const limitedResults = combined.slice(0, params.limit);
+  const limitedResults = combined.slice(
+    params.offset,
+    params.offset + params.limit,
+  );
 
   // Return IDs-only format for Jellyfin API integration
   if (params.format === "ids") {

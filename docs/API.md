@@ -288,6 +288,7 @@ Get personalized recommendations for the authenticated user.
 |-----------|------|----------|---------|-------------|
 | `serverId` | | **Yes** | - | Server identifier (see [Server Identification](#server-identification)) |
 | `limit` | integer | No | 20 | Max results (1-100) |
+| `offset` | integer | No | 0 | Number of results to skip, for paging (0-500) |
 | `type` | string | No | `all` | Filter: `Movie`, `Series`, or `all` |
 | `range` | string | No | `all` | Time range: `7d`, `30d`, `90d`, `thisMonth`, `all` |
 | `format` | string | No | `full` | Response format: `full` or `ids` |
@@ -345,6 +346,65 @@ curl -X POST "https://streamystats.example.com/api/recommendations?serverId=1&li
 ```
 
 The credentials are validated against the Jellyfin server identified by the server query parameter. On success the response format is identical to the GET endpoint. On failure a `401` is returned.
+
+### GET /api/recommendations/seasonal
+
+Get recommendations for the currently active holiday or season (the same row shown on the dashboard). Items the user has already watched or hidden are left out, as are holidays an admin has disabled for the server.
+
+#### Query Parameters
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `serverId` | | **Yes** | - | Server identifier (see [Server Identification](#server-identification)) |
+| `limit` | integer | No | 20 | Max results (1-100) |
+| `offset` | integer | No | 0 | Number of results to skip, for paging |
+| `format` | string | No | `full` | Response format: `full` or `ids` |
+| `targetUserId` | string | No | - | Admin only: get recommendations for another user |
+
+`data` is `null` when no holiday is active (or nothing in the library matches it), so clients can hide the row off-season. Use `data.holiday.name` as the row title.
+
+#### Response: Full Format (default)
+
+```json
+{
+  "server": { "id": 1, "name": "MyServer" },
+  "user": { "id": "user-id", "name": "username" },
+  "params": { "limit": 20, "offset": 0, "format": "full", "targetUserId": null },
+  "data": {
+    "holiday": {
+      "id": "halloween",
+      "name": "Halloween",
+      "description": "Spooky season is here",
+      "icon": "Ghost"
+    },
+    "items": [
+      {
+        "item": { "id": "jellyfin-id", "name": "Movie Name", "type": "Movie" },
+        "matchScore": 42,
+        "matchReason": "\"halloween\" in title, Horror genre"
+      }
+    ]
+  }
+}
+```
+
+#### Response: IDs Format
+
+```json
+{
+  "data": {
+    "holiday": { "id": "halloween", "name": "Halloween", "description": "Spooky season is here", "icon": "Ghost" },
+    "items": ["jellyfin-id-1", "jellyfin-id-2"]
+  }
+}
+```
+
+#### Example
+
+```bash
+curl "https://streamystats.example.com/api/recommendations/seasonal?serverId=1&format=ids" \
+  -H 'Authorization: MediaBrowser Token="your-jellyfin-token"'
+```
 
 ---
 
