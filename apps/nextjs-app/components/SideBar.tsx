@@ -10,6 +10,7 @@ import {
   CalendarDays,
   Clock,
   EyeOff,
+  Home,
   Library,
   ListVideo,
   type LucideIcon,
@@ -125,6 +126,11 @@ const settings_items = [
     title: "Exclusions",
     url: "/settings/exclusions",
     icon: EyeOff,
+  },
+  {
+    title: "Home Ranking",
+    url: "/settings/home-ranking",
+    icon: Home,
   },
   {
     title: "Seasonal",
