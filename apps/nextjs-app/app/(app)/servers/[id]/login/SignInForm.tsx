@@ -8,17 +8,10 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Spinner } from "@/components/Spinner";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -127,15 +120,6 @@ export const SignInForm: React.FC<Props> = ({ server, servers }) => {
   return (
     <div className="flex h-screen w-full items-center justify-center px-4">
       <Card className="mx-auto lg:min-w-[400px]">
-        <CardHeader>
-          <CardTitle className="text-2xl">
-            Log in to{" "}
-            <span className="font-bold text-blue-500">{server.name}</span>
-          </CardTitle>
-          <CardDescription>
-            Log in to Streamystats by using your Jellyfin account
-          </CardDescription>
-        </CardHeader>
         <CardContent>
           <Form {...form}>
             <form
@@ -155,9 +139,6 @@ export const SignInForm: React.FC<Props> = ({ server, servers }) => {
                         autoComplete="username"
                       />
                     </FormControl>
-                    <FormDescription>
-                      Enter your Jellyfin username
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -176,7 +157,6 @@ export const SignInForm: React.FC<Props> = ({ server, servers }) => {
                         autoComplete="current-password"
                       />
                     </FormControl>
-                    <FormDescription>Jellyfin password</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
